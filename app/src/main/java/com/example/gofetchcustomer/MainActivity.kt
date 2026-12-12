@@ -54,7 +54,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
@@ -62,6 +62,7 @@ import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import com.example.gofetchcustomer.BuildConfig
 import com.example.gofetchcustomer.ui.theme.GoFetchCustomerTheme
 
 private val GoFetchGreen = Color(0xFF087F5B)
@@ -74,7 +75,7 @@ private val JagnaCenter = GeoPoint(9.6530, 124.3690)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Configuration.getInstance().userAgentValue = packageName
+        Configuration.getInstance().userAgentValue = "GOFETCH/1.0 (Android; customer ride-booking app)"
         enableEdgeToEdge()
         setContent {
             GoFetchCustomerTheme(dynamicColor = false) {
@@ -108,7 +109,18 @@ fun GoFetchHomeScreen() {
 
     val mapView = remember {
         MapView(context).apply {
-            setTileSource(TileSourceFactory.MAPNIK)
+            if (BuildConfig.MAPTILER_API_KEY.isNotBlank()) {
+                setTileSource(
+                    XYTileSource(
+                        "MapTiler Streets",
+                        0,
+                        20,
+                        256,
+                        ".png?key=${BuildConfig.MAPTILER_API_KEY}",
+                        arrayOf("https://api.maptiler.com/maps/streets-v2/")
+                    )
+                )
+            }
             setMultiTouchControls(true)
             setTilesScaledToDpi(true)
             controller.setZoom(14.5)
@@ -242,6 +254,15 @@ fun GoFetchHomeScreen() {
                         }
                         map.invalidate()
                     }
+                )
+            }
+
+            if (BuildConfig.MAPTILER_API_KEY.isBlank()) {
+                Text(
+                    "Map provider setup needed: add MAPTILER_API_KEY to local.properties, then sync Gradle.",
+                    color = GoFetchMuted,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(top = 7.dp, start = 3.dp)
                 )
             }
 
