@@ -117,7 +117,7 @@ fun GoFetchHomeScreen() {
                         20,
                         256,
                         ".png?key=${BuildConfig.MAPTILER_API_KEY}",
-                        arrayOf("https://api.maptiler.com/maps/streets-v2/")
+                        arrayOf("https://api.maptiler.com/maps/streets-v4/")
                     )
                 )
             }
